@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Anther AI Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#04060d;--navy:#0a1128;--line:rgba(148,163,255,.15);--tx:#e8ecff;--mut:#8b93b8;--pu:#7c5cff;--bl:#3b82f6;--te:#2dd4bf;--ok:#34d399;--wa:#fbbf24;--er:#f87171;--grad:linear-gradient(135deg,#7c5cff,#3b82f6)}
+*{box-sizing:border-box;margin:0}
+body{font:14px/1.55 Sora,'Segoe UI',system-ui,sans-serif;color:var(--tx);min-height:100vh;background:radial-gradient(900px 520px at 8% -10%,rgba(124,92,255,.28),transparent),radial-gradient(800px 500px at 100% 0,rgba(45,212,191,.10),transparent),var(--bg);background-attachment:fixed}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--te)}
+.side{position:fixed;inset:0 auto 0 0;width:248px;padding:20px 14px;background:rgba(7,11,28,.88);backdrop-filter:blur(18px);border-right:1px solid var(--line);display:flex;flex-direction:column;gap:4px;z-index:30;transition:transform .25s}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 10px 18px;font-weight:700;font-size:17px;letter-spacing:.2px}
+.logo{width:32px;height:32px;border-radius:10px;background:var(--grad);display:grid;place-items:center;box-shadow:0 6px 20px rgba(124,92,255,.5)}
+.nav{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;color:var(--mut);text-decoration:none;border:1px solid transparent}
+.nav:hover{color:var(--tx);background:rgba(124,92,255,.08)}
+.nav.on{color:#fff;background:linear-gradient(135deg,rgba(124,92,255,.28),rgba(59,130,246,.16));border-color:rgba(124,92,255,.4);box-shadow:inset 3px 0 0 var(--te)}
+.nav svg{width:18px;height:18px;flex:none}
+.main{margin-left:248px;padding:22px 28px 60px;max-width:1500px}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:22px;flex-wrap:wrap}
+.top h1{font-size:22px;font-weight:600;flex:1;min-width:140px}
+#menu{display:none}
+.pill{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:99px;font-size:12px;background:rgba(255,255,255,.05);border:1px solid var(--line)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--mut)}
+.online .dot,.s-ok .dot{background:var(--ok);box-shadow:0 0 8px var(--ok)}.auth .dot,.degraded .dot{background:var(--wa)}.offline .dot{background:var(--er)}
+.card{background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border:1px solid var(--line);border-radius:20px;padding:20px;backdrop-filter:blur(16px);box-shadow:0 14px 40px rgba(0,0,0,.35)}
+.card h2{font-size:15px;font-weight:600;margin-bottom:14px;display:flex;align-items:center;gap:8px;justify-content:space-between}
+.grid{display:grid;gap:16px}.g3{grid-template-columns:repeat(3,1fr)}.g2{grid-template-columns:1fr 1fr}.g65{grid-template-columns:1.15fr 1fr}
+.stat{padding:18px 20px}.stat b{display:block;font-size:30px;font-weight:700;line-height:1.2;margin-top:4px}.stat span{color:var(--mut);font-size:12.5px}.stat small{display:block;color:var(--mut);font-size:11.5px;margin-top:2px}
+.c-ok{color:var(--ok)}.c-te{color:var(--te)}.c-er{color:var(--er)}.c-wa{color:var(--wa)}.c-pu{color:#a99bff}
+.btn{border:1px solid var(--line);background:rgba(255,255,255,.06);padding:8px 14px;border-radius:12px;cursor:pointer;display:inline-flex;gap:6px;align-items:center;font-size:13px;transition:.15s}
+.btn:hover:not(:disabled){border-color:var(--te);background:rgba(45,212,191,.1)}
+.btn.pri{background:var(--grad);border:0;font-weight:600;box-shadow:0 8px 22px rgba(124,92,255,.4)}
+.btn.pri:hover:not(:disabled){filter:brightness(1.1);background:var(--grad)}
+.btn.dng:hover:not(:disabled){border-color:var(--er);background:rgba(248,113,113,.12)}
+.btn:disabled{opacity:.4;cursor:not-allowed}.btn.sm{padding:5px 10px;font-size:12px;border-radius:9px}
+:focus-visible{outline:2px solid var(--te);outline-offset:2px}
+input,select,textarea{width:100%;background:rgba(3,6,18,.6);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--pu);box-shadow:0 0 0 3px rgba(124,92,255,.22)}
+textarea{resize:vertical;min-height:90px}
+label{display:block;color:var(--mut);font-size:12.5px;margin:12px 0 5px}
+.badge{display:inline-block;padding:2px 10px;border-radius:99px;font-size:11.5px;font-weight:600;border:1px solid}
+.b-completed{color:var(--ok);border-color:rgba(52,211,153,.4);background:rgba(52,211,153,.1)}.b-running{color:var(--te);border-color:rgba(45,212,191,.4);background:rgba(45,212,191,.1)}
+.b-failed{color:var(--er);border-color:rgba(248,113,113,.4);background:rgba(248,113,113,.1)}.b-paused,.b-pending{color:var(--wa);border-color:rgba(251,191,36,.4);background:rgba(251,191,36,.08)}
+.b-cancelled,.b-other{color:var(--mut);border-color:var(--line)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.sp{flex:1}
+.list{display:flex;flex-direction:column;gap:8px}
+.item{padding:11px 13px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid var(--line);cursor:pointer;text-align:left;width:100%}
+.item:hover,.item.sel{border-color:var(--pu);background:rgba(124,92,255,.1)}
+.mut{color:var(--mut)}.xs{font-size:12px}.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;word-break:break-all}
+.clip{overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+pre{background:rgba(3,6,18,.7);border:1px solid var(--line);border-radius:12px;padding:12px;white-space:pre-wrap;word-break:break-word;max-height:300px;overflow:auto;font:12px/1.55 ui-monospace,Menlo,Consolas,monospace}
+table{width:100%;border-collapse:collapse}th{text-align:left;color:var(--mut);font-weight:500;font-size:12.5px;padding:8px 10px;border-bottom:1px solid var(--line)}td{padding:12px 10px;border-bottom:1px solid rgba(148,163,255,.08);vertical-align:middle}
+.empty{padding:28px 10px;text-align:center;color:var(--mut)}
+.err{padding:12px 14px;border-radius:14px;background:rgba(248,113,113,.1);border:1px solid rgba(248,113,113,.4);color:#fecaca;margin-bottom:14px}
+.warn{background:rgba(251,191,36,.08);border-color:rgba(251,191,36,.4);color:#fde68a}
+.spin{width:16px;height:16px;border:2px solid rgba(255,255,255,.2);border-top-color:var(--te);border-radius:50%;animation:sp .8s linear infinite;display:inline-block}
+@keyframes sp{to{transform:rotate(360deg)}}
+.chat{max-height:46vh;overflow:auto;margin-bottom:12px}
+.bar{height:3px;background:var(--grad);position:fixed;top:0;left:0;right:0;z-index:99;animation:ld 1.4s ease-in-out infinite;transform-origin:left}
+@keyframes ld{0%{transform:scaleX(0)}60%{transform:scaleX(1)}100%{transform:scaleX(1);opacity:0}}
+dialog{margin:auto;background:#0b1230;color:var(--tx);border:1px solid var(--line);border-radius:22px;padding:24px;width:min(440px,92vw);box-shadow:0 30px 80px #000}
+dialog::backdrop{background:rgba(2,4,12,.75);backdrop-filter:blur(4px)}
+#toast{position:fixed;bottom:20px;right:20px;display:flex;flex-direction:column;gap:8px;z-index:100}
+.t{padding:11px 16px;border-radius:14px;background:#0f1838;border:1px solid var(--te);box-shadow:0 10px 30px #000}.t.e{border-color:var(--er)}
+.scrim{display:none}
+@media(max-width:1000px){.g3{grid-template-columns:1fr 1fr}.g2,.g65{grid-template-columns:1fr}}
+@media(max-width:900px){.side{transform:translateX(-100%)}.side.open{transform:none}.side.open+.scrim{display:block;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:20}.main{margin-left:0;padding:16px 14px 50px}#menu{display:inline-flex}}
+@media(max-width:620px){.g3{grid-template-columns:1fr 1fr}.stat b{font-size:24px}
+table,tbody,tr,td{display:block}thead{display:none}tr{padding:12px;margin-bottom:10px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.03)}td{border:0;padding:4px 0}td[data-l]::before{content:attr(data-l)": ";color:var(--mut);font-size:12px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<aside class="side" id="side">
+ <div class="brand"><span class="logo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M12 3l8 17M12 3L4 20M7.5 14h9"/></svg></span>Anther AI</div>
+ <div id="nav"></div>
+ <div class="sp"></div>
+ <div class="mut xs" style="padding:8px 12px" id="sideInfo"></div>
+</aside>
+<div class="scrim" id="scrim"></div>
+<main class="main">
+ <div class="top">
+  <button class="btn" id="menu" data-a="menu" aria-label="Open menu">☰</button>
+  <h1 id="title"></h1>
+  <span class="pill" id="conn"><i class="dot"></i><span>Connecting</span></span>
+  <button class="btn" data-a="refresh">Refresh</button>
+  <button class="btn pri" id="gbtn" data-a="gconnect">Connect Gmail</button>
+  <button class="btn" data-a="key">Secret key</button>
+ </div>
+ <div id="view"></div>
+</main>
+<div id="toast" aria-live="polite"></div>
+<div id="loadbar" class="bar" hidden></div>
+
+<dialog id="keyDlg">
+ <form method="dialog" data-f="key">
+  <h2 style="font-size:18px;margin-bottom:6px">Enter your secret key</h2>
+  <p class="mut xs">Sent only to your backend as the <span class="mono">x-anther-key</span> header. It is never stored in this file. By default it lives in this tab's session memory and disappears when you close the tab.</p>
+  <label for="keyIn">Secret key</label>
+  <input id="keyIn" type="password" autocomplete="off" required>
+  <label class="row" style="margin-top:12px"><input type="checkbox" id="keyRem" style="width:auto"> Remember on this device (stored in browser storage)</label>
+  <div class="row" style="margin-top:18px"><span class="sp"></span><button type="button" class="btn" data-a="keyClose">Cancel</button><button class="btn pri" value="save">Save key</button></div>
+ </form>
+</dialog>
+
+<script>
+'use strict';
+/* ===== Config & state ===== */
+const DEFAULT_URL='https://anther-backend.onrender.com';
+const jget=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+const S={
+ url:localStorage.getItem('a_url')||DEFAULT_URL,
+ key:sessionStorage.getItem('a_key')||localStorage.getItem('a_keyp')||'',
+ field:localStorage.getItem('a_field')||'auto',
+ name:localStorage.getItem('a_name')||'',
+ poll:+localStorage.getItem('a_poll')||0,
+ leads:jget('a_leads',[]),lead:null,
+ status:null,statusErr:null,tasks:null,tasksErr:null,conn:'connecting',
+ sel:null,selTask:null,selErr:null,calls:[],gmail:{state:'unknown'},busy:0,filter:'all',q:''
+};
+const PAGES=[
+ ['overview','Overview','M3 3h8v8H3zM13 3h8v5h-8zM13 10h8v11h-8zM3 13h8v8H3z'],
+ ['agent','AI Agent','M12 3a4 4 0 014 4v1h1a3 3 0 013 3v5a3 3 0 01-3 3H7a3 3 0 01-3-3v-5a3 3 0 013-3h1V7a4 4 0 014-4zM9 14h.01M15 14h.01'],
+ ['tasks','Task Manager','M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01'],
+ ['outreach','Outreach Agent','M22 2L11 13M22 2l-7 20-4-9-9-4z'],
+ ['gmail','Gmail Integration','M3 6h18v12H3zM3 6l9 7 9-7'],
+ ['logs','Activity Logs','M12 8v5l3 2M21 12a9 9 0 11-18 0 9 9 0 0118 0z'],
+ ['integrations','Integrations','M10 13a5 5 0 007 0l3-3a5 5 0 00-7-7l-1 1M14 11a5 5 0 00-7 0l-3 3a5 5 0 007 7l1-1'],
+ ['settings','Settings','M12 15a3 3 0 100-6 3 3 0 000 6zM19 12a7 7 0 00-.1-1l2-1.5-2-3.4-2.4 1a7 7 0 00-1.7-1L14.5 3h-4l-.3 3.1a7 7 0 00-1.7 1l-2.4-1-2 3.4 2 1.5a7 7 0 000 2l-2 1.5 2 3.4 2.4-1a7 7 0 001.7 1l.3 3.1h4l.3-3.1a7 7 0 001.7-1l2.4 1 2-3.4-2-1.5c.1-.3.1-.7.1-1z']
+];
+
+/* ===== Helpers ===== */
+const $=(s,e=document)=>e.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const tm=v=>{if(v==null||v==='')return null;const d=new Date(typeof v==='number'&&v<1e12?v*1000:v);return isNaN(d)?null:d};
+const fmt=v=>{const d=tm(v);return d?d.toLocaleString([], {dateStyle:'medium',timeStyle:'short'}):'—'};
+const tid=t=>t.task_id??t.id;
+const ttext=t=>t.description||t.instruction||t.task||t.prompt||t.goal||'(no description)';
+const tstat=t=>String(t.status||'unknown').toLowerCase();
+const tcreated=t=>t.created_at||t.created||t.timestamp||t.submitted_at;
+const grp=t=>{const s=tstat(t);
+ if(/complet|done|success|finish/.test(s))return'completed';if(/run|progress|process|start|active/.test(s))return'running';
+ if(/fail|error/.test(s))return'failed';if(/pause/.test(s))return'paused';if(/cancel/.test(s))return'cancelled';if(/pend|queue|wait/.test(s))return'pending';return'other'};
+const badge=t=>`<span class="badge b-${grp(t)}">${esc(tstat(t))}</span>`;
+const pretty=v=>typeof v==='string'?v:JSON.stringify(v,null,2);
+function toast(m,bad){const e=document.createElement('div');e.className='t'+(bad?' e':'');e.textContent=m;$('#toast').append(e);setTimeout(()=>e.remove(),4500)}
+const ico=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
+const spin='<span class="spin"></span>';
+
+/* ===== API layer ===== */
+async function api(path,o={}){
+ const c=new AbortController(),to=setTimeout(()=>c.abort(),45000),h={Accept:'application/json'};
+ if(o.body)h['Content-Type']='application/json';
+ if(S.key)h['x-anther-key']=S.key;
+ const rec={time:Date.now(),method:o.method||'GET',path};
+ S.busy++;$('#loadbar').hidden=false;
+ try{
+  const r=await fetch(S.url.replace(/\/+$/,'')+path,{method:rec.method,headers:h,body:o.body?JSON.stringify(o.body):undefined,signal:c.signal});
+  const tx=await r.text();let d;try{d=JSON.parse(tx)}catch{d=tx}
+  rec.code=r.status;
+  if(!r.ok){
+   const det=d&&d.detail?(typeof d.detail==='string'?d.detail:JSON.stringify(d.detail)):'';
+   const e=new Error(r.status===401||r.status===403?'The backend rejected the secret key. Re-enter it under "Secret key".':
+    r.status===404||r.status===405?'Not supported by the backend ('+r.status+').':'Backend error '+r.status+(det?': '+det:''));
+   e.code=r.status;throw e}
+  return d;
+ }catch(e){
+  if(e.code==null){rec.code='ERR';e=Object.assign(new Error(e.name==='AbortError'?'Request timed out. Render free instances can take about a minute to wake up. Try again.':'Cannot reach the backend. Check the URL in Settings, your connection and the backend CORS settings.'),{code:0})}
+  rec.error=e.message;throw e;
+ }finally{clearTimeout(to);S.calls.unshift(rec);S.calls.length=Math.min(S.calls.length,150);if(--S.busy<=0){S.busy=0;$('#loadbar').hidden=true}}
+}
+const list=v=>Array.isArray(v)?v:(v&&(v.tasks||v.items||v.data||v.results))||[];
+
+async function load(quiet){
+ const [s,t]=await Promise.allSettled([api('/api/status'),api('/api/agent/tasks')]);
+ S.status=s.status==='fulfilled'?s.value:null;S.statusErr=s.status==='rejected'?s.reason.message:null;
+ if(t.status==='fulfilled'){S.tasks=list(t.value);S.tasksErr=null}else S.tasksErr=t.reason.message;
+ if(s.status==='fulfilled'&&t.status==='fulfilled')S.conn='online';
+ else if(t.status==='rejected'&&[401,403].includes(t.reason.code))S.conn='auth';
+ else if(s.status==='rejected'&&s.reason.code===0)S.conn='offline';
+ else S.conn='degraded';
+ if(S.sel&&!quiet)await openTask(S.sel,true);
+ paint();
+}
+async function openTask(id,noPaint){
+ S.sel=id;
+ try{S.selTask=await api('/api/agent/tasks/'+encodeURIComponent(id));S.selErr=null}catch(e){S.selErr=e.message}
+ if(!noPaint)paint();
+}
+async function act(id,a){
+ try{await api(`/api/agent/tasks/${encodeURIComponent(id)}/${a}`,{method:'POST'});toast(`Task ${a} request sent`);await load()}
+ catch(e){toast(e.message,1);}
+}
+async function submitTask(text){
+ const f=S.field,body=f==='auto'?{task:text,description:text,instruction:text,prompt:text}:{[f]:text};
+ const d=await api('/api/agent/tasks',{method:'POST',body});
+ const id=d&&(d.task_id??d.id??(d.task&&(d.task.task_id??d.task.id)));
+ toast('Task submitted');S.sel=id??S.sel;await load();
+ return id;
+}
+/* ---- Gmail: routes are discovered from the live OpenAPI schema, never guessed ---- */
+async function gmailRoutes(force){
+ if(S.groutes&&!force)return S.groutes;
+ const spec=await api('/openapi.json'),r={};
+ for(const [p,ms] of Object.entries(spec.paths||{})){
+  if(!/gmail/i.test(p)||/callback/i.test(p))continue;
+  const m=Object.keys(ms).find(k=>['get','post','delete','put'].includes(k));if(!m)continue;
+  const k=/status|state|check/i.test(p)?'status':/disconnect|revoke|logout|remove/i.test(p)?'disconnect':/start|connect|auth|login|url/i.test(p)?'start':null;
+  if(k&&!r[k])r[k]={path:p,method:m.toUpperCase()};
+ }
+ return S.groutes=r;
+}
+async function checkGmail(){
+ S.gmail={state:'loading',routes:S.groutes};paint();
+ try{
+  const r=await gmailRoutes(true);
+  if(!r.status){S.gmail={state:'na',msg:'No Gmail status route found in the backend API schema. Add the routes from gmail_oauth.py to your backend and redeploy.',routes:r};return paint()}
+  const d=await api(r.status.path,{method:r.status.method});
+  const connected=d.connected===true||d.status==='connected';
+  S.gmail={state:'ok',data:{...d,connected,email:d.email||d.email_address||d.address||d.account||''},routes:r};
+ }catch(e){S.gmail={state:e.code===404?'na':'err',msg:e.message,routes:S.groutes}}
+ paint();
+}
+async function gconnect(){
+ if(!S.key){toast('Enter your secret key first',1);return H.key()}
+ S.gmail={...S.gmail,state:'loading',msg:''};paint();
+ try{
+  const r=await gmailRoutes(true);
+  if(!r.start)throw new Error('No Gmail start route found in the backend API schema. Add the routes from gmail_oauth.py to your backend.');
+  const d=await api(r.start.path,{method:r.start.method});
+  const u=d&&(d.auth_url||d.authorization_url||d.url);
+  if(!u||!/^https:\/\/accounts\.google\.com\//.test(u))throw new Error('The backend did not return a Google authorization URL. The start route must return JSON like {"auth_url": "..."}.');
+  const h=($('#gHint')?$('#gHint').value:localStorage.getItem('a_ghint')||'').trim();
+  if(h&&/^\S+@\S+\.\S+$/.test(h)){localStorage.setItem('a_ghint',h);u+=(u.includes('?')?'&':'?')+'login_hint='+encodeURIComponent(h)}
+  sessionStorage.setItem('a_gpend','1');location.href=u;
+ }catch(e){S.gmail={state:'err',msg:e.message,routes:S.groutes};paint();toast(e.message,1)}
+}
+async function gdisc(){
+ if(!confirm('Disconnect Gmail? Reply sync will stop until you connect again.'))return;
+ try{const r=await gmailRoutes();if(!r.disconnect)throw new Error('No Gmail disconnect route found in the backend API schema.');
+  await api(r.disconnect.path,{method:r.disconnect.method});toast('Gmail disconnected');
+ }catch(e){toast(e.message,1)}
+ checkGmail();
+}
+
+/* ===== Views ===== */
+const V={};
+const gate=()=>!S.key?`<div class="err warn">No secret key set. Protected requests will be rejected. <button class="btn sm" data-a="key">Enter key</button></div>`:'';
+const errs=()=>[S.statusErr&&'Status: '+S.statusErr,S.tasksErr&&'Tasks: '+S.tasksErr].filter(Boolean).map(m=>`<div class="err">${esc(m)}</div>`).join('');
+const stat=(l,v,c='',sub='')=>`<div class="card stat"><span>${l}</span><b class="${c}">${v}</b>${sub?`<small>${sub}</small>`:''}</div>`;
+const flat=o=>o&&typeof o==='object'?Object.entries(o).filter(([,v])=>v==null||typeof v!=='object'):[['response',o]];
+
+V.overview=()=>{
+ const T=S.tasks,n=g=>T?T.filter(t=>grp(t)===g).length:'—';
+ const rep=S.status&&[S.status.active_agents,S.status.agents,S.status.agent_count].find(x=>typeof x==='number');
+ const cn={online:'Connected',auth:'Key required',offline:'Unreachable',degraded:'Partial',connecting:'Checking…'}[S.conn];
+ const recent=T?[...T].sort((a,b)=>(tm(tcreated(b))||0)-(tm(tcreated(a))||0)).slice(0,6):[];
+ return gate()+errs()+`<div class="grid g3">
+ ${stat('Total tasks',T?T.length:'—')}${stat('Completed tasks',n('completed'),'c-ok')}${stat('Running tasks',n('running'),'c-te')}
+ ${stat('Failed tasks',n('failed'),'c-er')}${stat('Active AI agents',rep??n('running'),'c-pu',rep==null?'Counted from running tasks':'Reported by backend')}
+ ${stat('Backend connection',cn,S.conn==='online'?'c-ok':S.conn==='connecting'?'':'c-wa',esc(S.url))}</div>
+ <div class="grid g65" style="margin-top:16px">
+ <div class="card"><h2>Recent tasks <button class="btn sm" data-a="go" data-v="tasks">View all</button></h2>
+  ${!T?`<div class="empty">${S.tasksErr?'Tasks could not be loaded.':spin}</div>`:recent.length?`<div class="list">${recent.map(t=>`<button class="item" data-a="view" data-id="${esc(tid(t))}"><div class="row"><span class="mono">${esc(tid(t))}</span><span class="sp"></span>${badge(t)}</div><div class="clip">${esc(ttext(t))}</div><div class="xs mut">${fmt(tcreated(t))}</div></button>`).join('')}</div>`:'<div class="empty">No tasks yet. Submit one from the AI Agent page.</div>'}</div>
+ <div class="grid">
+  <div class="card"><h2>Agent activity</h2>${!T?`<div class="empty">${S.tasksErr?'Unavailable':spin}</div>`:T.filter(t=>grp(t)==='running'||grp(t)==='paused').length?T.filter(t=>['running','paused'].includes(grp(t))).slice(0,5).map(t=>`<div class="row" style="margin-bottom:8px">${badge(t)}<span class="clip sp">${esc(ttext(t))}</span></div>`).join(''):'<div class="empty">No agents are working right now.</div>'}</div>
+  <div class="card"><h2>System status</h2>${S.status?`<table>${flat(S.status).map(([k,v])=>`<tr><td class="mut">${esc(k)}</td><td>${esc(v)}</td></tr>`).join('')}</table>`:`<div class="empty">${S.statusErr?esc(S.statusErr):spin}</div>`}</div>
+ </div></div>`;
+};
+
+const actions=t=>{const g=grp(t),id=esc(tid(t));
+ return `${g==='running'?`<button class="btn sm" data-a="act" data-do="pause" data-id="${id}">Pause</button>`:''}${g==='paused'?`<button class="btn sm" data-a="act" data-do="resume" data-id="${id}">Resume</button>`:''}${['running','paused','pending'].includes(g)?`<button class="btn sm dng" data-a="act" data-do="cancel" data-id="${id}">Cancel</button>`:''}`};
+
+function detail(){
+ if(!S.sel)return'<div class="empty">Select a task, or submit instructions, to see its status, result and logs.</div>';
+ if(S.selErr&&!S.selTask)return`<div class="err">${esc(S.selErr)}</div>`;
+ const t=S.selTask||(S.tasks||[]).find(x=>String(tid(x))===String(S.sel));
+ if(!t)return`<div class="empty">${spin}</div>`;
+ const logs=t.logs||t.log||t.steps||t.events||[];
+ const res=t.result??t.output??t.response??t.answer;
+ return`<div class="row"><span class="mono">${esc(tid(t))}</span>${badge(t)}<span class="sp"></span><button class="btn sm" data-a="view" data-id="${esc(tid(t))}">Reload</button>${actions(t)}</div>
+ ${S.selErr?`<div class="err" style="margin-top:10px">${esc(S.selErr)}</div>`:''}
+ <label>Instruction</label><div>${esc(ttext(t))}</div>
+ <label>Created</label><div>${fmt(tcreated(t))}</div>
+ ${t.error?`<label>Error</label><pre class="c-er">${esc(pretty(t.error))}</pre>`:''}
+ <label>Result</label>${res!=null&&res!==''?`<pre>${esc(pretty(res))}</pre>`:'<div class="mut">No result reported yet.</div>'}
+ <label>Logs</label>${Array.isArray(logs)&&logs.length?`<pre>${logs.map(l=>typeof l==='string'?l:`${l.time||l.timestamp||''} ${l.level?'['+l.level+'] ':''}${l.message||l.msg||JSON.stringify(l)}`).join('\n').replace(/</g,'&lt;')}</pre>`:'<div class="mut">No logs reported by the backend.</div>'}
+ <details style="margin-top:12px"><summary class="mut xs" style="cursor:pointer">Raw response</summary><pre>${esc(pretty(t))}</pre></details>`;
+}
+
+V.agent=()=>`${gate()}${errs()}<div class="grid g2">
+ <div class="card"><h2>Instructions</h2>
+  <div class="chat list">${S.tasks?(S.tasks.length?[...S.tasks].reverse().slice(-20).map(t=>`<button class="item ${String(tid(t))===String(S.sel)?'sel':''}" data-a="view" data-id="${esc(tid(t))}"><div class="row"><span class="xs mut">${fmt(tcreated(t))}</span><span class="sp"></span>${badge(t)}</div><div class="clip">${esc(ttext(t))}</div></button>`).join(''):'<div class="empty">Tell the agent what to do. Its work will appear here.</div>'):`<div class="empty">${S.tasksErr?'Tasks could not be loaded.':spin}</div>`}</div>
+  <form data-f="task"><textarea id="taskIn" placeholder="Describe what the agent should do…" required></textarea>
+  <div class="row" style="margin-top:10px"><span class="mut xs sp">Ctrl+Enter to submit</span><button class="btn pri" id="taskBtn">Submit task</button></div></form></div>
+ <div class="card"><h2>Task details</h2><div id="detail">${detail()}</div></div></div>`;
+
+V.tasks=()=>{
+ const T=(S.tasks||[]).filter(t=>(S.filter==='all'||grp(t)===S.filter)&&(!S.q||(ttext(t)+tid(t)).toLowerCase().includes(S.q.toLowerCase())));
+ return`${gate()}${errs()}<div class="card"><div class="row" style="margin-bottom:14px"><input id="q" placeholder="Search tasks" value="${esc(S.q)}" style="max-width:260px"><select id="flt" style="max-width:170px">${['all','pending','running','paused','completed','failed','cancelled'].map(o=>`<option ${o===S.filter?'selected':''}>${o}</option>`).join('')}</select><span class="sp"></span><button class="btn pri" data-a="go" data-v="agent">New task</button></div>
+ ${!S.tasks?`<div class="empty">${S.tasksErr?'Tasks could not be loaded.':spin}</div>`:T.length?`<table><thead><tr><th>Task ID</th><th>Description</th><th>Created</th><th>Status</th><th>Actions</th></tr></thead><tbody>${T.map(t=>`<tr><td data-l="ID" class="mono">${esc(tid(t))}</td><td><div class="clip">${esc(ttext(t))}</div></td><td data-l="Created">${fmt(tcreated(t))}</td><td>${badge(t)}</td><td><div class="row"><button class="btn sm" data-a="view" data-id="${esc(tid(t))}">View</button>${actions(t)}</div></td></tr>`).join('')}</tbody></table>`:'<div class="empty">No tasks match.</div>'}</div>`;
+};
+
+const LS=()=>localStorage.setItem('a_leads',JSON.stringify(S.leads));
+V.outreach=()=>{
+ const L=S.lead&&S.leads.find(l=>l.id===S.lead);
+ const g=S.gmail.state==='ok'&&S.gmail.data&&S.gmail.data.connected;
+ return`<div class="err warn">Leads and drafts are stored only in this browser. Nothing is sent automatically: a message can only leave after you approve it and click send yourself.${g?'':' Gmail sending is unavailable until the backend confirms a connection.'}</div>
+ <div class="grid g2"><div class="card"><h2>Leads (${S.leads.length})</h2>
+  <form data-f="lead"><div class="grid g2" style="gap:8px"><input name="name" placeholder="Name" required><input name="email" type="email" placeholder="Email" required><input name="company" placeholder="Company"><input name="notes" placeholder="Notes for the agent"></div><button class="btn pri" style="margin-top:10px">Add lead</button></form>
+  <div class="list" style="margin-top:14px">${S.leads.length?S.leads.map(l=>`<button class="item ${l.id===S.lead?'sel':''}" data-a="lead" data-id="${l.id}"><div class="row"><b>${esc(l.name)}</b><span class="sp"></span><span class="badge b-${l.status==='approved'?'completed':l.status==='rejected'?'failed':l.draft?'pending':'other'}">${esc(l.status)}</span></div><div class="xs mut">${esc(l.email)}${l.company?' · '+esc(l.company):''}</div></button>`).join(''):'<div class="empty">No leads yet. Add one above.</div>'}</div></div>
+ <div class="card"><h2>Message draft</h2>${L?`<div class="mut xs">To ${esc(L.name)} &lt;${esc(L.email)}&gt;</div>
+  <label for="dSub">Subject</label><input id="dSub" value="${esc(L.subject||'')}"><label for="dBody">Message</label><textarea id="dBody" style="min-height:180px">${esc(L.draft||'')}</textarea>
+  <div class="row" style="margin-top:12px"><button class="btn" data-a="askAgent">Ask agent to draft</button><button class="btn" data-a="saveDraft">Save draft</button><span class="sp"></span><button class="btn dng" data-a="reject">Reject</button><button class="btn pri" data-a="approve">Approve</button></div>
+  <div class="row" style="margin-top:12px"><button class="btn" data-a="mail" ${L.status==='approved'?'':'disabled'}>Open in mail app</button><button class="btn" disabled title="Needs a backend Gmail send endpoint">Send via Gmail</button><button class="btn dng sm" data-a="delLead">Delete lead</button></div>
+  <p class="xs mut" style="margin-top:8px">“Ask agent to draft” submits a task. Paste the result from the AI Agent page into this draft, then review and approve. Editing an approved draft resets approval.</p>`:'<div class="empty">Select or add a lead to write a draft.</div>'}</div></div>`;
+};
+
+V.gmail=()=>{
+ const g=S.gmail,d=g.data||{},ld=g.state==='loading',conn=g.state==='ok'&&d.connected,R=g.routes||{};
+ const lab=ld?'Checking…':conn?'Connected':g.state==='ok'?'Not connected':g.state==='err'?'Connection failed':g.state==='na'?'Not set up on backend':'Not checked';
+ return`${gate()}<div class="grid g2"><div class="card"><h2>Gmail connection</h2>
+ <div class="row"><span class="pill ${conn?'s-ok':g.state==='err'?'offline':''}"><i class="dot"></i>${ld?spin+' ':''}${lab}</span><span class="sp"></span><button class="btn" data-a="gcheck" ${ld?'disabled':''}>Check connection</button></div>
+ ${conn?`<label>Connected account</label><div>${esc(d.email||'Address not reported by backend')}</div>${d.last_sync?`<label>Last reply sync</label><div>${fmt(d.last_sync)}</div>`:''}`:''}
+ ${!conn&&d.reason?`<div class="err warn" style="margin-top:12px">${esc(d.reason)}</div>`:''}
+ ${g.msg?`<div class="err" style="margin-top:12px">${esc(g.msg)}</div>`:''}
+ ${conn?'':`<label for="gHint">Your Gmail address (optional)</label><input id="gHint" type="email" placeholder="you@gmail.com" value="${esc(localStorage.getItem('a_ghint')||'')}"><p class="xs mut">Google will pre-select this account on its sign-in page.</p>`}
+ <div class="row" style="margin-top:16px">${conn?'<button class="btn dng" data-a="gdisconnect">Disconnect Gmail</button>':`<button class="btn pri" data-a="gconnect" ${ld?'disabled':''}>Connect Gmail</button>`}</div>
+ <p class="xs mut" style="margin-top:12px">You sign in on Google's own page. Tokens stay on your backend; this page never sees them. “Connected” is shown only when the backend has just verified the account with Gmail.</p></div>
+ <div class="card"><h2>Backend routes found</h2>${Object.keys(R).length?`<table>${Object.entries(R).map(([k,v])=>`<tr><td class="mut">${k}</td><td class="mono">${v.method} ${esc(v.path)}</td></tr>`).join('')}</table>`:'<div class="empty">Not checked yet.</div>'}
+ <h2 style="margin-top:18px">Email activity</h2>${Array.isArray(d.activity)&&d.activity.length?`<div class="list">${d.activity.map(a=>`<div class="item" style="cursor:default">${esc(typeof a==='string'?a:a.subject||a.message||JSON.stringify(a))}<div class="xs mut">${fmt(a.time||a.timestamp||a.date)}</div></div>`).join('')}</div>`:'<div class="empty">No email activity reported by the backend.</div>'}</div></div>`;
+};
+
+function events(){
+ const ev=[];
+ (S.tasks||[]).forEach(t=>{ev.push({t:tm(tcreated(t)),k:'task',m:`Task ${tid(t)} created: ${ttext(t)}`});
+  const u=tm(t.updated_at||t.finished_at||t.completed_at);if(u)ev.push({t:u,k:grp(t)==='failed'?'error':'task',m:`Task ${tid(t)} is ${tstat(t)}`});
+  if(t.error)ev.push({t:u||tm(tcreated(t)),k:'error',m:`Task ${tid(t)} error: ${pretty(t.error)}`})});
+ if(S.selTask){const lg=S.selTask.logs||[];lg.forEach(l=>ev.push({t:tm(l.time||l.timestamp),k:(l.level||'').match(/err/i)?'error':'log',m:`Task ${tid(S.selTask)}: ${typeof l==='string'?l:l.message||JSON.stringify(l)}`}))}
+ S.calls.forEach(c=>ev.push({t:new Date(c.time),k:c.error?'error':'api',m:`${c.method} ${c.path} → ${c.code}${c.error?' — '+c.error:''}`}));
+ return ev.sort((a,b)=>(b.t||0)-(a.t||0));
+}
+V.logs=()=>{const ev=events().filter(e=>S.filter==='errors'?e.k==='error':true);
+ return`<div class="card"><div class="row" style="margin-bottom:12px"><select id="flt" style="max-width:170px"><option value="all" ${S.filter!=='errors'?'selected':''}>All activity</option><option value="errors" ${S.filter==='errors'?'selected':''}>Errors only</option></select><span class="sp"></span><span class="xs mut">Built from backend task data and this session's API calls</span></div>
+ ${ev.length?`<table><thead><tr><th>Time</th><th>Type</th><th>Event</th></tr></thead><tbody>${ev.slice(0,200).map(e=>`<tr><td data-l="Time" class="xs">${e.t?e.t.toLocaleString():'—'}</td><td><span class="badge ${e.k==='error'?'b-failed':'b-other'}">${e.k}</span></td><td>${esc(e.m)}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">No activity yet.</div>'}</div>`};
+
+V.integrations=()=>{const g=S.gmail.state==='ok'&&S.gmail.data&&S.gmail.data.connected;
+ const c=(n,d,s,cls)=>`<div class="card"><h2>${n}<span class="badge ${cls}">${s}</span></h2><p class="mut">${d}</p></div>`;
+ return`<div class="grid g3">${c('Anther backend','FastAPI service that runs agent tasks. '+esc(S.url),{online:'Connected',auth:'Key needed',offline:'Unreachable',degraded:'Partial',connecting:'Checking'}[S.conn],S.conn==='online'?'b-completed':'b-pending')}
+ ${c('Gmail','Sends outreach through OAuth on the backend. Use the Gmail page to check it.',g?'Connected':'Not confirmed',g?'b-completed':'b-other')}
+ ${c('Browser storage','Outreach leads and drafts, kept locally on this device.','Local only','b-other')}</div>
+ <p class="mut xs" style="margin-top:14px">Only integrations that exist are listed here.</p>`};
+
+V.settings=()=>`<div class="grid g2">
+ <div class="card"><h2>Backend</h2><form data-f="url"><label for="uIn">Backend URL</label><input id="uIn" value="${esc(S.url)}" type="url" required>
+  <label for="fld">Task payload field</label><select id="fld">${['auto','task','description','instruction','prompt'].map(o=>`<option ${o===S.field?'selected':''}>${o}</option>`).join('')}</select>
+  <p class="xs mut">“auto” sends the instruction under several common field names. Pick the exact one from <a href="${esc(S.url)}/docs" target="_blank" rel="noopener">your API docs</a> if the backend rejects it.</p>
+  <label for="pl">Auto-refresh</label><select id="pl">${[[0,'Off'],[10,'Every 10 seconds'],[30,'Every 30 seconds'],[60,'Every minute']].map(([v,l])=>`<option value="${v}" ${v===S.poll?'selected':''}>${l}</option>`).join('')}</select>
+  <div class="row" style="margin-top:14px"><button class="btn pri">Save and test</button></div></form>
+  <h2 style="margin-top:22px">API configuration</h2><div class="row"><span class="pill ${S.key?'s-ok':''}"><i class="dot"></i>${S.key?'Secret key set (hidden)':'No secret key'}</span><span class="pill ${S.conn==='online'?'online':S.conn}"><i class="dot"></i>${S.conn}</span></div></div>
+ <div class="grid"><div class="card"><h2>Profile</h2><form data-f="profile"><label for="nIn">Display name</label><input id="nIn" value="${esc(S.name)}" placeholder="Your name"><button class="btn" style="margin-top:12px">Save profile</button></form></div>
+ <div class="card"><h2>Security</h2><p class="mut xs">The secret key is never shown after you enter it and is never in this file's code. It is stored only in this tab's session unless you chose to remember it on this device.</p>
+  <div class="row" style="margin-top:12px"><button class="btn" data-a="key">Change key</button><button class="btn dng" data-a="clearKey">Remove key</button><button class="btn dng" data-a="clearAll">Erase local data</button></div></div></div></div>`;
+
+/* ===== Rendering & routing ===== */
+const page=()=>(location.hash.slice(1).split('?')[0])||'overview';
+function go(p){location.hash=p}
+function paint(){
+ const p=V[page()]?page():'overview',pg=PAGES.find(x=>x[0]===p);
+ $('#title').textContent=pg[1];document.title=pg[1]+' · Anther AI';
+ $('#nav').innerHTML=PAGES.map(([id,l,d])=>`<a class="nav ${id===p?'on':''}" href="#${id}">${ico(d)}${l}</a>`).join('');
+ const c=$('#conn');c.className='pill '+S.conn;c.lastElementChild.textContent={online:'Backend online',auth:'Key required',offline:'Backend unreachable',degraded:'Partial connection',connecting:'Connecting…'}[S.conn];
+ const gb=$('#gbtn'),gc=S.gmail.state==='ok'&&S.gmail.data.connected;gb.textContent=gc?'Gmail connected':'Connect Gmail';gb.dataset.a=gc?'go':'gconnect';gb.dataset.v='gmail';gb.classList.toggle('pri',!gc);
+ $('#sideInfo').textContent=S.name?'Signed in locally as '+S.name:'';
+ const keep=document.activeElement&&document.activeElement.id,val=keep&&document.activeElement.value,ta=$('#taskIn')?$('#taskIn').value:'';
+ $('#view').innerHTML=V[p]();
+ if(ta&&$('#taskIn'))$('#taskIn').value=ta;
+ if(keep&&$('#'+keep)&&val!=null){const e=$('#'+keep);e.value=val;e.focus()}
+}
+window.addEventListener('hashchange',()=>{S.filter='all';S.q='';$('#side').classList.remove('open');paint();if(page()==='gmail'&&S.gmail.state==='unknown')checkGmail();if(page()==='agent'&&S.sel)openTask(S.sel)});
+
+/* ===== Events ===== */
+const H={
+ menu:()=>$('#side').classList.toggle('open'),
+ refresh:()=>{load().then(()=>toast(S.conn==='online'?'Refreshed':'Refresh finished with errors',S.conn!=='online'))},
+ key:()=>{$('#keyIn').value='';$('#keyDlg').showModal();$('#keyIn').focus()},
+ keyClose:()=>$('#keyDlg').close(),
+ go:b=>go(b.dataset.v),
+ view:b=>{S.sel=b.dataset.id;S.selTask=null;if(page()!=='agent')go('agent');else paint();openTask(S.sel)},
+ act:b=>act(b.dataset.id,b.dataset.do),
+ lead:b=>{S.lead=b.dataset.id;paint()},
+ saveDraft:()=>saveDraft(true),
+ approve:()=>{const L=cur();if(!L)return;saveDraft();if(!L.draft.trim()||!L.subject.trim())return toast('Write a subject and message before approving',1);L.status='approved';LS();paint();toast('Draft approved. You can now open it in your mail app.')},
+ reject:()=>{const L=cur();if(!L)return;saveDraft();L.status='rejected';LS();paint()},
+ delLead:()=>{if(confirm('Delete this lead and its draft?')){S.leads=S.leads.filter(l=>l.id!==S.lead);S.lead=null;LS();paint()}},
+ mail:()=>{const L=cur();if(L&&L.status==='approved')location.href=`mailto:${encodeURIComponent(L.email)}?subject=${encodeURIComponent(L.subject)}&body=${encodeURIComponent(L.draft)}`},
+ askAgent:async()=>{const L=cur();if(!L)return;try{await submitTask(`Draft a short, polite outreach email to ${L.name}${L.company?' at '+L.company:''} (${L.email}). Context: ${L.notes||'none'}. Return only the subject and body. Do not send it.`);go('agent')}catch(e){toast(e.message,1)}},
+ gcheck:checkGmail,
+ gconnect,gdisconnect:gdisc,
+ clearKey:()=>{S.key='';sessionStorage.removeItem('a_key');localStorage.removeItem('a_keyp');S.conn='auth';paint();toast('Secret key removed')},
+ clearAll:()=>{if(confirm('Erase the key, leads, drafts and settings stored in this browser?')){sessionStorage.clear();localStorage.clear();location.hash='';location.reload()}}
+};
+const cur=()=>S.leads.find(l=>l.id===S.lead);
+function saveDraft(say){const L=cur();if(!L||!$('#dBody'))return;const s=$('#dSub').value,b=$('#dBody').value;if(s!==L.subject||b!==L.draft){L.subject=s;L.draft=b;if(L.status==='approved'||L.status==='rejected')L.status='draft'}if(L.draft&&L.status==='new')L.status='draft';LS();if(say){paint();toast('Draft saved')}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&H[b.dataset.a]){e.preventDefault();H[b.dataset.a](b)}});
+$('#scrim').onclick=()=>$('#side').classList.remove('open');
+document.addEventListener('input',e=>{if(e.target.id==='q'){S.q=e.target.value;const p=e.target.selectionStart;paint();const q=$('#q');q.focus();q.setSelectionRange(p,p)}});
+document.addEventListener('change',e=>{if(e.target.id==='flt'){S.filter=e.target.value;paint()}});
+document.addEventListener('keydown',e=>{if(e.target.id==='taskIn'&&e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();$('[data-f=task]').requestSubmit()}});
+document.addEventListener('submit',async e=>{
+ const f=e.target.dataset.f;if(!f)return;e.preventDefault();
+ if(f==='key'){const k=$('#keyIn').value.trim();if(!k)return;S.key=k;sessionStorage.removeItem('a_key');localStorage.removeItem('a_keyp');
+  ($('#keyRem').checked?localStorage:sessionStorage).setItem($('#keyRem').checked?'a_keyp':'a_key',k);$('#keyDlg').close();toast('Key saved');load()}
+ if(f==='task'){const ta=$('#taskIn'),btn=$('#taskBtn'),t=ta.value.trim();if(!t)return;btn.disabled=true;btn.innerHTML=spin+' Submitting';
+  try{const id=await submitTask(t);ta.value='';if(id)openTask(id)}catch(er){toast(er.message,1)}
+  if($('#taskBtn')){$('#taskBtn').disabled=false;$('#taskBtn').textContent='Submit task'}}
+ if(f==='lead'){const d=Object.fromEntries(new FormData(e.target));S.leads.unshift({id:'l'+Date.now(),status:'new',subject:'',draft:'',...d});S.lead=S.leads[0].id;LS();paint()}
+ if(f==='url'){S.url=$('#uIn').value.trim().replace(/\/+$/,'');S.field=$('#fld').value;S.poll=+$('#pl').value;localStorage.setItem('a_url',S.url);localStorage.setItem('a_field',S.field);localStorage.setItem('a_poll',S.poll);schedule();await load();toast(S.conn==='online'?'Connected to backend':'Saved. Connection: '+S.conn,S.conn!=='online')}
+ if(f==='profile'){S.name=$('#nIn').value.trim();localStorage.setItem('a_name',S.name);paint();toast('Profile saved')}
+});
+
+let timer;
+function schedule(){clearInterval(timer);if(S.poll)timer=setInterval(()=>{if(!document.hidden)load(true)},S.poll*1000)}
+setInterval(()=>{const t=S.selTask;if(page()==='agent'&&t&&['running','pending'].includes(grp(t))&&!document.hidden&&S.busy===0)openTask(S.sel,true).then(()=>{const d=$('#detail');if(d)d.innerHTML=detail()})},4000);
+
+/* ===== Boot ===== */
+paint();schedule();
+if(!S.key)$('#keyDlg').showModal();
+const qp=new URLSearchParams(location.search),gp=qp.get('gmail');
+if(gp||sessionStorage.getItem('a_gpend')){
+ sessionStorage.removeItem('a_gpend');history.replaceState(null,'',location.pathname);
+ if(gp==='error')toast('Gmail authorization failed'+(qp.get('reason')?': '+qp.get('reason'):''),1);
+ if(location.hash!=='#gmail')location.hash='gmail';
+ load().then(()=>S.key&&checkGmail());
+}else{load().then(()=>{if(S.key&&S.gmail.state==='unknown')checkGmail()})}
+</script>
+</body>
+</html>
