@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Anther AI Studio — World's #1 Zero-API AI App & Agent Builder</title>
+  <script src="https://js.puter.com/v2/"></script>
+  <style>
+    :root {
+      --bg: #090d16;
+      --card: #111827;
+      --card2: #1e293b;
+      --border: #334155;
+      --primary: #6366f1;
+      --primary-hover: #4f46e5;
+      --accent: #f59e0b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --success: #10b981;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
+
+    header {
+      background: rgba(17, 24, 39, 0.96);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      gap: 8px;
+    }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 17px; }
+    .menu-btn { background: var(--card2); border: 1px solid var(--border); color: var(--text); padding: 6px 10px; border-radius: 8px; cursor: pointer; font-size: 16px; }
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--success); display: inline-block; box-shadow: 0 0 8px var(--success); }
+    .credit-pill {
+      background: rgba(245, 158, 11, 0.15);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      color: var(--accent);
+      padding: 5px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .drawer-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 200; }
+    .drawer {
+      position: fixed; top: 0; left: -270px; width: 260px; height: 100%;
+      background: var(--card); border-right: 1px solid var(--border);
+      padding: 20px 14px; transition: 0.25s ease; z-index: 201;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .drawer.open { left: 0; }
+    .drawer h3 { color: var(--accent); margin-bottom: 12px; padding-left: 8px; }
+    .nav-item {
+      background: transparent; border: none; color: var(--text); text-align: left;
+      padding: 11px 12px; border-radius: 10px; cursor: pointer; font-size: 15px;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .nav-item:hover, .nav-item.active { background: var(--card2); color: #fff; font-weight: 600; }
+
+    main { flex: 1; max-width: 960px; width: 100%; margin: 0 auto; padding: 12px; }
+    .section { display: none; }
+    .section.active { display: block; }
+
+    .hero { text-align: center; padding: 20px 10px; }
+    .hero h1 { font-size: 24px; margin-bottom: 8px; }
+    .hero p { color: var(--muted); font-size: 14px; margin-bottom: 16px; line-height: 1.5; }
+    .btn {
+      background: var(--primary); color: #fff; border: none; padding: 10px 16px;
+      border-radius: 10px; font-weight: 600; cursor: pointer; font-size: 14px;
+      white-space: nowrap;
+    }
+    .btn:hover { background: var(--primary-hover); }
+    .btn-outline { background: var(--card2); border: 1px solid var(--border); color: var(--text); }
+    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 16px 0; }
+    .stat-card { background: var(--card); border: 1px solid var(--border); padding: 12px; border-radius: 12px; text-align: center; }
+    .stat-card strong { display: block; font-size: 18px; color: var(--accent); }
+    .stat-card span { font-size: 12px; color: var(--muted); }
+
+    .model-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: var(--card); border: 1px solid var(--border); padding: 8px 12px;
+      border-radius: 10px; margin-bottom: 10px; font-size: 13px;
+    }
+    .model-bar select {
+      background: var(--card2); color: #fff; border: 1px solid var(--border);
+      padding: 6px 10px; border-radius: 8px; font-size: 13px; outline: none; max-width: 210px;
+    }
+    .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+    .tab-btn {
+      background: var(--card); border: 1px solid var(--border); color: var(--muted);
+      padding: 10px; border-radius: 10px; font-weight: 600; cursor: pointer; font-size: 14px;
+    }
+    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .chat-box {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      height: 60vh; display: flex; flex-direction: column; overflow: hidden;
+    }
+    .messages { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+    .msg { max-width: 88%; padding: 10px 14px; border-radius: 14px; font-size: 14px; line-height: 1.5; white-space: pre-wrap; word-break: break-word; }
+    .msg.user { align-self: flex-end; background: var(--primary); color: #fff; border-bottom-right-radius: 4px; }
+    .msg.ai { align-self: flex-start; background: var(--card2); border: 1px solid var(--border); border-bottom-left-radius: 4px; }
+
+    .chat-input-area {
+      display: flex; gap: 8px; padding: 10px; background: var(--card2); border-top: 1px solid var(--border); width: 100%;
+    }
+    .chat-input-area input {
+      flex: 1; min-width: 0; background: var(--bg); border: 1px solid var(--border); color: #fff;
+      padding: 10px 12px; border-radius: 10px; outline: none; font-size: 14px;
+    }
+
+    .preview-box {
+      display: none; background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; overflow: hidden; height: 66vh; flex-direction: column;
+    }
+    .preview-box.active { display: flex; }
+    .preview-toolbar {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 8px 10px; background: var(--card2); border-bottom: 1px solid var(--border); gap: 6px; flex-wrap: wrap;
+    }
+    .preview-frame { flex: 1; width: 100%; border: none; background: #fff; }
+    .code-view {
+      display: none; flex: 1; width: 100%; background: #050810; color: #38bdf8;
+      padding: 12px; font-family: monospace; font-size: 12px; overflow: auto; white-space: pre;
+    }
+
+    .grid-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; margin-top: 12px; }
+    .item-card { background: var(--card); border: 1px solid var(--border); padding: 14px; border-radius: 12px; }
+    .item-card h4 { margin-bottom: 6px; font-size: 15px; }
+    .item-card p { font-size: 13px; color: var(--muted); margin-bottom: 10px; }
+  </style>
+</head>
+<body>
+
+  <div class="drawer-overlay" id="overlay" onclick="toggleDrawer()"></div>
+  <aside class="drawer" id="drawer">
+    <h3>⚡ Anther Studio</h3>
+    <button class="nav-item active" onclick="showSection('home')">🏠 Home</button>
+    <button class="nav-item" onclick="showSection('studio')">💬 AI App & Agent Builder</button>
+    <button class="nav-item" onclick="showSection('myapps')">📱 My Built Apps</button>
+    <button class="nav-item" onclick="showSection('templates')">🧩 Templates</button>
+    <button class="nav-item" onclick="showSection('credits')">⚡ Unlimited Credits</button>
+  </aside>
+
+  <header>
+    <div class="brand">
+      <button class="menu-btn" onclick="toggleDrawer()">☰</button>
+      <span>⚡ Anther</span>
+      <span class="status-dot" title="Zero-API AI Online"></span>
+    </div>
+    <div class="credit-pill" onclick="showSection('credits')">⚡ <span id="navCredits">100</span> Credits</div>
+  </header>
+
+  <main>
+    <section id="sec-home" class="section active">
+      <div class="hero">
+        <h1>World's #1 AI App & Agent Builder</h1>
+        <p>Bina kisi API key ke GPT-4o, Claude, DeepSeek aur Gemini se real working AI Apps, SaaS tools aur Automation Agents banayein.</p>
+        <button class="btn" onclick="showSection('studio')">🚀 Start Building Free</button>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card"><strong id="statApps">0</strong><span>Apps Built</span></div>
+        <div class="stat-card"><strong id="statRuns">0</strong><span>AI Runs</span></div>
+        <div class="stat-card"><strong>FREE</strong><span>Zero API Key</span></div>
+      </div>
+
+      <h3 style="margin-bottom: 8px;">🔥 1-Click SaaS & Agent Templates</h3>
+      <div class="grid-cards" id="homeTemplates"></div>
+    </section>
+
+    <section id="sec-studio" class="section">
+      <div class="model-bar">
+        <span>🧠 <b>AI Brain:</b></span>
+        <select id="modelSelect">
+          <option value="gpt-4o-mini">GPT-4o Mini (Super Fast & Smart)</option>
+          <option value="gpt-4o">GPT-4o (Flagship Pro)</option>
+          <option value="claude-3-5-sonnet">Claude 3.5 Sonnet (Best Coder)</option>
+          <option value="deepseek-chat">DeepSeek V3 (Zero Refusal Pro)</option>
+          <option value="gemini-2.0-flash">Google Gemini 2.0 Flash</option>
+        </select>
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn active" id="tabChat" onclick="switchStudioTab('chat')">💬 Chat</button>
+        <button class="tab-btn" id="tabPreview" onclick="switchStudioTab('preview')">👁 Live Preview</button>
+      </div>
+
+      <div class="chat-box" id="chatContainer">
+        <div class="messages" id="chatMessages">
+          <div class="msg ai">Namaste bhai! 🙏 Main <b>Anther AI</b> hoon (Powered by GPT-4o, Claude & DeepSeek — Zero API Key!). Batao aaj kaunsa AI App, SaaS ya Automation Agent banayein?</div>
+        </div>
+        <div class="chat-input-area">
+          <input type="text" id="promptInput" placeholder="Describe your AI app or SaaS idea..." onkeypress="if(event.key==='Enter') sendMessage()" />
+          <button class="btn" id="sendBtn" onclick="sendMessage()">Send</button>
+        </div>
+      </div>
+
+      <div class="preview-box" id="previewContainer">
+        <div class="preview-toolbar">
+          <div>
+            <button class="btn btn-outline" style="padding:5px 10px;font-size:12px;" onclick="toggleCodeView(false)">👁 App View</button>
+            <button class="btn btn-outline" style="padding:5px 10px;font-size:12px;" onclick="toggleCodeView(true)">💻 Code</button>
+          </div>
+          <div>
+            <button class="btn btn-outline" style="padding:5px 10px;font-size:12px;" onclick="copyAppCode()">📋 Copy</button>
+            <button class="btn" style="padding:5px 10px;font-size:12px;" onclick="downloadAppCode()">⬇ Download</button>
+          </div>
+        </div>
+        <iframe id="previewFrame" class="preview-frame"></iframe>
+        <pre id="codeView" class="code-view"></pre>
+      </div>
+    </section>
+
+    <section id="sec-myapps" class="section">
+      <h2>📱 My Built Apps</h2>
+      <p style="color:var(--muted);font-size:13px;">Aapke banaye hue saare AI Apps yahan saved hain.</p>
+      <div class="grid-cards" id="myAppsList"></div>
+    </section>
+
+    <section id="sec-templates" class="section">
+      <h2>🧩 Ready-Made AI Templates</h2>
+      <div class="grid-cards" id="allTemplatesList"></div>
+    </section>
+
+    <section id="sec-credits" class="section">
+      <h2>⚡ Unlimited Zero-API Credits</h2>
+      <div class="item-card" style="margin-top:12px;">
+        <p>Available Balance</p>
+        <h2 style="color:var(--accent);margin:6px 0;"><span id="balCredits">100</span> Credits</h2>
+        <p>Puter.js Zero-API engine ke saath aap jitne chahein utne apps bana sakte hain!</p>
+        <button class="btn" onclick="rechargeCredits()">+100 Free Credits Add Karein</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    let state = {
+      credits: parseInt(localStorage.getItem("anther_credits") || "100"),
+      runs: parseInt(localStorage.getItem("anther_runs") || "0"),
+      apps: JSON.parse(localStorage.getItem("anther_apps") || "[]"),
+      history: [],
+      currentCode: ""
+    };
+
+    const TEMPLATES = [
+      { title: "📍 B2B Lead Finder & Outreach CRM", desc: "Companies research karke personalized AI email & WhatsApp pitch banane wala agent.", prompt: "Ek B2B Business Lead Directory aur AI Personalized Email Outreach CRM web app banao jisme company search, filter, aur 1-click AI email generator button ho." },
+      { title: "🧾 Smart GST Invoice SaaS", desc: "Billing aur GST invoice generate karne wala complete SaaS tool.", prompt: "Ek Smart GST Invoice Generator SaaS app banao jisme item add karke GST calculate ho aur invoice print/download ho sake." },
+      { title: "🤖 AI Customer Support Agent", desc: "Kisi bhi business ke liye 24/7 AI chatbot web app.", prompt: "Ek modern AI Customer Support Chatbot web app banao jisme user apna sawaal pooche aur AI smart jawab de." },
+      { title: "✍️ Viral Reels & YouTube Script AI", desc: "Social media ke liye viral script likhne wala AI tool.", prompt: "Ek AI Viral Content aur Reels Script Writer web app banao jisme topic dalne par AI poori script likh kar de." }
+    ];
+
+    function updateUI() {
+      document.getElementById("navCredits").innerText = state.credits;
+      document.getElementById("balCredits").innerText = state.credits;
+      document.getElementById("statRuns").innerText = state.runs;
+      document.getElementById("statApps").innerText = state.apps.length;
+      renderMyApps();
+    }
+
+    function toggleDrawer() {
+      document.getElementById("drawer").classList.toggle("open");
+      const ov = document.getElementById("overlay");
+      ov.style.display = ov.style.display === "block" ? "none" : "block";
+    }
+
+    function showSection(name) {
+      document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+      document.getElementById("sec-" + name).classList.add("active");
+      if (document.getElementById("drawer").classList.contains("open")) toggleDrawer();
+    }
+
+    function switchStudioTab(tab) {
+      document.getElementById("tabChat").classList.toggle("active", tab === "chat");
+      document.getElementById("tabPreview").classList.toggle("active", tab === "preview");
+      document.getElementById("chatContainer").style.display = tab === "chat" ? "flex" : "none";
+      document.getElementById("previewContainer").classList.toggle("active", tab === "preview");
+    }
+
+    function toggleCodeView(showCode) {
+      document.getElementById("previewFrame").style.display = showCode ? "none" : "block";
+      document.getElementById("codeView").style.display = showCode ? "block" : "none";
+    }
+
+    function appendMessage(role, text) {
+      const box = document.getElementById("chatMessages");
+      const div = document.createElement("div");
+      div.className = "msg " + role;
+      div.textContent = text;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+      return div;
+    }
+
+    async function sendMessage(customPrompt = null) {
+      const input = document.getElementById("promptInput");
+      const text = (customPrompt || input.value).trim();
+      if (!text) return;
+
+      if (state.credits <= 0) {
+        alert("Credits khatam ho gaye hain! Credits section se free recharge karein.");
+        showSection("credits");
+        return;
+      }
+
+      if (!customPrompt) input.value = "";
+      appendMessage("user", text);
+      const selectedModel = document.getElementById("modelSelect").value;
+      const loadingMsg = appendMessage("ai", `⚡ Anther AI (${selectedModel}) aapka app aur jawab taiyar kar raha hai...`);
+
+      const systemPrompt = `You are 'Anther AI', the World's #1 Autonomous AI App, SaaS & Agent Architect.
+RULES:
+1. If the user just says a greeting ("Hi", "Hii", "Hello", "Kaise ho"), reply in friendly Hinglish in 2 lines max and ask what app or AI agent they want to build.
+2. Whenever the user describes ANY app, SaaS, CRM, B2B lead finder, outreach tool, or AI agent:
+   - Write a short 2-line Hinglish summary of the app built.
+   - Output a COMPLETE, SINGLE-FILE, WORKING HTML+CSS+JS APPLICATION inside \`\`\`html ... \`\`\` code blocks!
+   - ZERO API KEY IN GENERATED APP: Inside the generated HTML <head>, include <script src="https://js.puter.com/v2/"><\/script> and whenever the generated app needs AI (chat, email drafting, lead analysis, content writing), call \`const res = await puter.ai.chat(prompt);\` so it works 100% live without any API key!
+   - Build a sleek, modern, mobile-responsive UI with working buttons, realistic sample data, and localStorage persistence.`;
+
+      try {
+        const fullMessages = [
+          { role: "system", content: systemPrompt },
+          ...state.history.slice(-4),
+          { role: "user", content: text }
+        ];
+
+        const response = await puter.ai.chat(fullMessages, { model: selectedModel });
+        const aiReply = typeof response === "string" ? response : (response?.message?.content || response?.toString() || "");
+
+        const htmlMatch = aiReply.match(/```html\s*([\s\S]*?)\s*```/i);
+        const generatedCode = htmlMatch ? htmlMatch[1] : "";
+        const cleanReply = generatedCode
+          ? aiReply.replace(/```html[\s\S]*?```/i, "\n✅ App taiyar hai! Upar '👁 Live Preview' tab par click karke apna live app chalayein!\n").trim()
+          : aiReply;
+
+        loadingMsg.textContent = cleanReply;
+        state.history.push({ role: "user", content: text }, { role: "assistant", content: cleanReply });
+        state.runs += 1;
+        state.credits = Math.max(0, state.credits - 1);
+        localStorage.setItem("anther_runs", state.runs);
+        localStorage.setItem("anther_credits", state.credits);
+
+        if (generatedCode && generatedCode.trim().length > 30) {
+          loadAppInPreview(generatedCode);
+          saveBuiltApp(text, generatedCode);
+          setTimeout(() => switchStudioTab("preview"), 800);
+        }
+        updateUI();
+      } catch (err) {
+        loadingMsg.textContent = "❌ Error: " + (err.message || "Ek baar dubara Send dabayein (pehle use par Puter free popup aa sakta hai).");
+      }
+    }
+
+    function loadAppInPreview(code) {
+      state.currentCode = code;
+      document.getElementById("previewFrame").srcdoc = code;
+      document.getElementById("codeView").textContent = code;
+      toggleCodeView(false);
+    }
+
+    function saveBuiltApp(promptText, code) {
+      state.apps.unshift({
+        id: Date.now(),
+        name: promptText.slice(0, 38) + (promptText.length > 38 ? "..." : ""),
+        code: code,
+        date: new Date().toLocaleDateString()
+      });
+      localStorage.setItem("anther_apps", JSON.stringify(state.apps));
+    }
+
+    function renderMyApps() {
+      const list = document.getElementById("myAppsList");
+      if (!state.apps.length) {
+        list.innerHTML = "<p style='color:var(--muted);margin-top:10px;'>Abhi tak koi app nahi bana hai. Studio mein jaakar apna pehla AI app banayein!</p>";
+        return;
+      }
+      list.innerHTML = state.apps.map((app, idx) => `
+        <div class="item-card">
+          <h4>⚡ ${app.name}</h4>
+          <p>Created: ${app.date}</p>
+          <button class="btn" style="padding:6px 12px;font-size:12px;" onclick="openSavedApp(${idx})">▶ Open App</button>
+        </div>
+      `).join("");
+    }
+
+    function openSavedApp(idx) {
+      const app = state.apps[idx];
+      if (!app) return;
+      loadAppInPreview(app.code);
+      showSection("studio");
+      switchStudioTab("preview");
+    }
+
+    function copyAppCode() {
+      if (!state.currentCode) return alert("Abhi koi app code generate nahi hua hai.");
+      navigator.clipboard.writeText(state.currentCode);
+      alert("✅ Poora HTML App Code copy ho gaya!");
+    }
+
+    function downloadAppCode() {
+      if (!state.currentCode) return alert("Abhi koi app code generate nahi hua hai.");
+      const blob = new Blob([state.currentCode], { type: "text/html" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "anther-ai-app.html";
+      a.click();
+    }
+
+    function rechargeCredits() {
+      state.credits += 100;
+      localStorage.setItem("anther_credits", state.credits);
+      updateUI();
+      alert("🎉 +100 Free Credits add ho gaye!");
+    }
+
+    function renderTemplates() {
+      const html = TEMPLATES.map((t, i) => `
+        <div class="item-card">
+          <h4>${t.title}</h4>
+          <p>${t.desc}</p>
+          <button class="btn" style="padding:6px 12px;font-size:12px;" onclick="useTemplate(${i})">✨ Build This App</button>
+        </div>
+      `).join("");
+      document.getElementById("homeTemplates").innerHTML = html;
+      document.getElementById("allTemplatesList").innerHTML = html;
+    }
+
+    function useTemplate(i) {
+      showSection("studio");
+      switchStudioTab("chat");
+      sendMessage(TEMPLATES[i].prompt);
+    }
+
+    renderTemplates();
+    updateUI();
+  </script>
+</body>
+</html>
